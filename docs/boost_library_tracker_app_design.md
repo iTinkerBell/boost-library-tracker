@@ -327,7 +327,6 @@ erDiagram
         int id PK
         int library_id FK
         string header_name "IX"
-        string full_header_name "IX"
         datetime last_commit_date "IX"
         datetime created_at
         datetime updated_at
@@ -626,7 +625,6 @@ Stores header file information for Boost libraries.
 **Key Fields:**
 - `library_id`: Foreign key linking to BoostLibrary
 - `header_name`: Short header name
-- `full_header_name`: Full header path
 - `last_commit_date`: Timestamp of last commit that modified this header
 
 ##### `boost_version`
