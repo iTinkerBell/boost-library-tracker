@@ -341,7 +341,7 @@ erDiagram
 
     BoostLibraryVersion {
         int id PK
-        int client_library_id FK
+        int library_id FK
         int version_id FK
         string cpp_version
         text description
@@ -366,7 +366,7 @@ erDiagram
     }
 ```
 
-**Note:** Composite unique constraints should be applied on: (`client_library_id`, `version_id`) in BoostLibraryVersion, (`client_library_id`, `version_id`, `dep_library_id`) in BoostDependency, (`client_library_id`, `dep_library_id`, `created_at`) in DependencyChangeLog.
+**Note:** Composite unique constraints should be applied on: (`library_id`, `version_id`) in BoostLibraryVersion, (`client_library_id`, `version_id`, `dep_library_id`) in BoostDependency, (`client_library_id`, `dep_library_id`, `created_at`) in DependencyChangeLog.
 
 ### Part 5: Boost Library Versions, Maintainers, Authors, and Categories
 
@@ -614,7 +614,7 @@ Stores Boost library information. Multiple libraries can belong to one repositor
 Stores version-specific information for Boost libraries. One library can have different C++ version requirements and descriptions across different Boost versions.
 
 **Key Fields:**
-- `client_library_id`: Foreign key linking to BoostLibrary
+- `library_id`: Foreign key linking to BoostLibrary
 - `version_id`: Foreign key linking to BoostVersion
 - `cpp_version`: C++ version requirement for this library in this Boost version
 - `description`: Library description for this Boost version
