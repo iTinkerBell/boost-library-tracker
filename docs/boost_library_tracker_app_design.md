@@ -308,7 +308,7 @@ erDiagram
 ```mermaid
 erDiagram
     BoostLibraryRepository ||--o{ BoostLibrary : "has"
-    BoostLibrary ||--o{ BoostHeader : "has"
+    BoostLibrary ||--o{ BoostFile : "has"
     BoostLibrary ||--o{ BoostDependency : "client_library"
     BoostLibrary ||--o{ BoostDependency : "dep_library"
     BoostLibrary ||--o{ BoostLibraryVersion : "has"
@@ -323,11 +323,11 @@ erDiagram
         string name "IX"
     }
 
-    BoostHeader {
+    BoostFile {
         int id PK
         int library_id FK
-        string header_name "IX"
-        datetime last_commit_date "IX"
+        string filename "IX"
+        datetime last_committed_at "IX"
         datetime created_at
         datetime updated_at
     }
@@ -618,14 +618,14 @@ Stores version-specific information for Boost libraries. One library can have di
 - `cpp_version`: C++ version requirement for this library in this Boost version
 - `description`: Library description for this Boost version
 
-##### `boost_header`
+##### `boost_file`
 
-Stores header file information for Boost libraries.
+Stores file information for Boost libraries.
 
 **Key Fields:**
 - `library_id`: Foreign key linking to BoostLibrary
-- `header_name`: Short header name
-- `last_commit_date`: Timestamp of last commit that modified this header
+- `filename`: File name
+- `last_committed_at`: Timestamp of last commit that modified this file
 
 ##### `boost_version`
 
