@@ -328,6 +328,7 @@ erDiagram
         int library_id FK
         string filename "IX"
         datetime last_committed_at "IX"
+        boolean is_deleted
         datetime created_at
         datetime updated_at
     }
@@ -371,25 +372,17 @@ erDiagram
 
 ```mermaid
 erDiagram
-    GitHubAccount ||--o{ BoostLibraryMaintainerRelationship : "maintainer"
-    GitHubAccount ||--o{ BoostLibraryAuthorRelationship : "author"
-    BoostLibraryVersion ||--o{ BoostLibraryMaintainerRelationship : "has"
-    BoostLibraryVersion ||--o{ BoostLibraryAuthorRelationship : "has"
-    BoostLibraryVersion ||--o{ BoostLibraryCategoryRelationship : "has"
+    GitHubAccount ||--o{ BoostLibraryRoleRelationship : "role"
+    BoostLibraryVersion ||--o{ BoostLibraryRoleRelationship : "has"
+    BoostLibrary ||--o{ BoostLibraryCategoryRelationship : "has"
     BoostLibraryCategory ||--o{ BoostLibraryCategoryRelationship : "category"
 
-    BoostLibraryMaintainerRelationship {
+    BoostLibraryRoleRelationship {
         int id PK
         int library_version_id FK
         int account_id FK
-        datetime created_at
-        datetime updated_at
-    }
-
-    BoostLibraryAuthorRelationship {
-        int id PK
-        int library_version_id FK
-        int account_id FK
+        boolean is_maintainer
+        boolean is_author
         datetime created_at
         datetime updated_at
     }
@@ -403,14 +396,14 @@ erDiagram
 
     BoostLibraryCategoryRelationship {
         int id PK
-        int library_version_id FK
+        int library_id FK
         int category_id FK
         datetime created_at
         datetime updated_at
     }
 ```
 
-**Note:** Composite unique constraints should be applied on: (`library_version_id`, `account_id`) in BoostLibraryMaintainerRelationship, (`library_version_id`, `account_id`) in BoostLibraryAuthorRelationship, (`library_version_id`, `category_id`) in BoostLibraryCategoryRelationship.
+**Note:** Composite unique constraints should be applied on: (`library_version_id`, `account_id`) in BoostLibraryRoleRelationship, (`library_id`, `category_id`) in BoostLibraryCategoryRelationship.
 
 ### Table Descriptions
 
@@ -626,6 +619,7 @@ Stores file information for Boost libraries.
 - `library_id`: Foreign key linking to BoostLibrary
 - `filename`: File name
 - `last_committed_at`: Timestamp of last commit that modified this file
+- `is_deleted`: Boolean flag indicating if this file has been deleted
 
 ##### `boost_version`
 
@@ -643,21 +637,15 @@ Stores dependency relationships between Boost libraries for specific versions.
 - `version_id`: Foreign key linking to BoostVersion (Boost version)
 - `dep_library_id`: Foreign key linking to BoostLibrary (library being depended upon)
 
-##### `boost_library_maintainer_relationship`
+##### `boost_library_role_relationship`
 
-Junction table linking Boost library versions to their maintainers. Maintainers are tracked per version of the library.
-
-**Key Fields:**
-- `library_version_id`: Foreign key linking to BoostLibraryVersion
-- `account_id`: Foreign key linking to GitHubAccount (identifies the maintainer)
-
-##### `boost_library_author_relationship`
-
-Junction table linking Boost library versions to their authors. Authors are tracked per version of the library.
+Junction table linking Boost library versions to their roles (maintainers and/or authors). Roles are tracked per version of the library. A single person can be both a maintainer and an author for the same library version.
 
 **Key Fields:**
 - `library_version_id`: Foreign key linking to BoostLibraryVersion
-- `account_id`: Foreign key linking to GitHubAccount (identifies the author)
+- `account_id`: Foreign key linking to GitHubAccount (identifies the contributor)
+- `is_maintainer`: Boolean flag indicating if this person is a maintainer for this library version
+- `is_author`: Boolean flag indicating if this person is an author for this library version
 
 ##### `boost_library_category`
 
@@ -668,10 +656,10 @@ Stores category information for Boost libraries.
 
 ##### `boost_library_category_relationship`
 
-Junction table linking Boost library versions to categories. Categories are tracked per version of the library.
+Junction table linking Boost libraries to categories. Categories are tracked per library.
 
 **Key Fields:**
-- `library_version_id`: Foreign key linking to BoostLibraryVersion
+- `library_id`: Foreign key linking to BoostLibrary
 - `category_id`: Foreign key linking to BoostLibraryCategory
 
 ##### `dependency_change_log`
